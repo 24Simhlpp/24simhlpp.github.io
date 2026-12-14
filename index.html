@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>24Simhlpp · Test Target</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #0f0;
+    font-family: monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  #game {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    border: 2px solid #0f0;
+  }
+  #player {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #0f0;
+    transition: transform 0.1s;
+  }
+  .ball {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: red;
+    border-radius: 50%;
+  }
+  h1 { font-size: 18px; margin-bottom: 12px; color: #0f0; }
+  .score { font-size: 14px; margin-bottom: 12px; color: #888; }
+</style>
+</head>
+<body>
+<h1>PONG · 24Simhlpp</h1>
+<div class="score">Score: <span id="s">0</span> | <span id="time">0</span>s</div>
+<div id="game">
+  <div id="player"></div>
+</div>
+<script>
+  const game = document.getElementById('game');
+  const player = document.getElementById('player');
+  const sEl = document.getElementById('s');
+  const tEl = document.getElementById('time');
+  let score = 0, timer = 0, balls = [], lastTime = 0;
+
+  // player controlled by mouse
+  game.addEventListener('mousemove', e => {
+    const r = game.getBoundingClientRect();
+    player.style.transform = `translateY(${e.clientY - r.top - 10}px)`;
+  });
+
+  // spawn ball
+  function spawn() {
+    const b = document.createElement('div');
+    b.className = 'ball';
+    b.dataset.vy = (Math.random() * 4 + 2).toFixed(1);
+    b.dataset.x = Math.random() * (game.clientWidth - 12);
+    b.dataset.y = 0;
+    game.appendChild(b);
+    balls.push(b);
+  }
+
+  setInterval(spawn, 800);
+  setInterval(() => tEl.textContent = ++timer, 1000);
+
+  function loop(t) {
+    const dt = (t - lastTime) / 16;
+    lastTime = t;
+    const pr = player.getBoundingClientRect();
+    const gr = game.getBoundingClientRect();
+    const py = pr.top - gr.top + pr.height / 2;
+
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      let y = parseFloat(b.dataset.y);
+      let vy = parseFloat(b.dataset.vy) * dt;
+      y += vy;
+      const bx = parseFloat(b.dataset.x);
+
+      if (y > game.clientHeight - 12) {
+        // hit bottom
+        b.remove(); balls.splice(i, 1);
+        score++;
+        sEl.textContent = score;
+      }
+      b.dataset.y = y;
+      b.dataset.x = bx;
+      b.style.transform = `translate(${bx}px, ${y}px)`;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
